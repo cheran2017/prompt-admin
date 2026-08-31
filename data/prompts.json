@@ -1,0 +1,107 @@
+[
+  {
+    "id": "img-cinematic-portrait",
+    "title": "Cinematic Portrait Glow",
+    "description": "Moody cinematic portrait with soft rim light and film grain for dramatic character shots.",
+    "category": "Cinematic Portrait",
+    "type": "image",
+    "promptText": "Create a cinematic portrait of {{subject}} wearing {{outfit}} in {{environment}} with {{lighting}} lighting, shallow depth of field, film grain, anamorphic bokeh.",
+    "variables": [
+      { "key": "subject", "label": "Subject", "placeholder": "a young woman", "required": true },
+      { "key": "outfit", "label": "Outfit", "placeholder": "a black leather jacket", "required": true },
+      { "key": "environment", "label": "Environment", "placeholder": "a rainy neon city street", "required": true },
+      { "key": "lighting", "label": "Lighting", "placeholder": "teal and orange", "required": true }
+    ],
+    "thumbnail": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800",
+    "exampleOutput": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200",
+    "supportedProviders": ["chatgpt"],
+    "tags": ["portrait", "cinematic", "film"],
+    "isPremium": false,
+    "createdAt": "2026-07-12T10:00:00.000Z",
+    "popularity": 980,
+    "favoriteCount": 0,
+    "featured": true
+  },
+  {
+    "id": "img-product-hero",
+    "title": "Luxury Product Hero",
+    "description": "Clean studio product shot with reflective surface and premium brand lighting.",
+    "category": "Product Photography",
+    "type": "image",
+    "promptText": "Photograph a premium {{product}} on a reflective black surface, softbox lighting, subtle reflections, commercial advertising style, ultra sharp.",
+    "variables": [
+      { "key": "product", "label": "Product", "placeholder": "perfume bottle", "required": true }
+    ],
+    "thumbnail": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800",
+    "exampleOutput": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200",
+    "supportedProviders": ["chatgpt"],
+    "tags": ["product", "studio", "commercial"],
+    "isPremium": true,
+    "createdAt": "2026-07-20T14:30:00.000Z",
+    "popularity": 860,
+    "favoriteCount": 0,
+    "featured": true
+  },
+  {
+    "id": "img-anime-hero",
+    "title": "Anime Character Key Art",
+    "description": "Vibrant anime key visual with dynamic pose and detailed background.",
+    "category": "Anime",
+    "type": "image",
+    "promptText": "Anime key art of {{subject}} in a {{mood}} scene, highly detailed eyes, vibrant colors, studio-quality illustration, dramatic composition.",
+    "variables": [
+      { "key": "subject", "label": "Character", "placeholder": "a sword-wielding heroine", "required": true },
+      { "key": "mood", "label": "Mood", "placeholder": "sunset rooftop", "required": true }
+    ],
+    "thumbnail": "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800",
+    "exampleOutput": "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1200",
+    "supportedProviders": ["chatgpt"],
+    "tags": ["anime", "illustration", "character"],
+    "isPremium": false,
+    "createdAt": "2026-08-01T09:15:00.000Z",
+    "popularity": 920,
+    "favoriteCount": 0,
+    "featured": true
+  },
+  {
+    "id": "vid-cinematic-open",
+    "title": "Cinematic Opening Shot",
+    "description": "Slow aerial push-in for a dramatic film-style opening sequence.",
+    "category": "Cinematic Video",
+    "type": "video",
+    "promptText": "Create a cinematic opening shot: slow aerial push-in over {{location}} at {{timeOfDay}}, volumetric fog, anamorphic lens flares, orchestral mood.",
+    "variables": [
+      { "key": "location", "label": "Location", "placeholder": "a coastal cliff town", "required": true },
+      { "key": "timeOfDay", "label": "Time of day", "placeholder": "golden hour", "required": true }
+    ],
+    "thumbnail": "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=800",
+    "exampleOutput": "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=1200",
+    "supportedProviders": ["gemini"],
+    "tags": ["cinematic", "aerial", "opening"],
+    "isPremium": true,
+    "createdAt": "2026-08-05T16:00:00.000Z",
+    "popularity": 810,
+    "favoriteCount": 0,
+    "featured": true
+  },
+  {
+    "id": "vid-product-ad",
+    "title": "Product Ad Reel",
+    "description": "Fast-paced product advertisement with dynamic camera moves and clean cuts.",
+    "category": "Product Advertisement",
+    "type": "video",
+    "promptText": "Generate a 15-second product advertisement for {{product}}, dynamic camera orbits, macro texture close-ups, modern brand color palette, upbeat pacing.",
+    "variables": [
+      { "key": "product", "label": "Product", "placeholder": "wireless earbuds", "required": true }
+    ],
+    "thumbnail": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
+    "exampleOutput": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200",
+    "supportedProviders": ["gemini"],
+    "tags": ["ad", "product", "reel"],
+    "isPremium": false,
+    "createdAt": "2026-08-10T11:45:00.000Z",
+    "popularity": 745,
+    "favoriteCount": 0,
+    "featured": true
+  }
+]

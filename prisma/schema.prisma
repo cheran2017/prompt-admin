@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PromptType {
+  image
+  video
+}
+
+enum PromptStatus {
+  draft
+  published
+  archived
+}
+
+enum ReportStatus {
+  open
+  resolved
+}
+
+enum ReportReason {
+  Spam
+  Inappropriate
+  Misleading
+  BrokenWrongContent
+  Other
+}
+
+enum UserStatus {
+  active
+  deactive
+  blocked
+}
+
+enum SubscriptionPlan {
+  free
+  premium
+}
+
+enum SubscriptionStatus {
+  active
+  canceled
+  expired
+}
+
+enum SubscriptionSource {
+  mock
+  store
+  admin
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  type      PromptType
+  icon      String?
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  prompts   Prompt[]
+
+  @@unique([name, type])
+  @@index([type, sortOrder])
+  @@map("categories")
+}
+
+model Prompt {
+  id                 String         @id
+  title              String
+  description        String         @default("")
+  categoryId         String
+  category           Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  type               PromptType
+  promptText         String
+  variables          Json           @default("[]")
+  thumbnail          String
+  exampleOutput      String
+  supportedProviders String[]
+  tags               String[]
+  isPremium          Boolean        @default(false)
+  createdAt          DateTime
+  updatedAt          DateTime       @default(now()) @updatedAt
+  popularity         Int            @default(0)
+  favoriteCount      Int            @default(0)
+  featured           Boolean        @default(false)
+  status             PromptStatus   @default(published)
+  reports            PromptReport[]
+  favorites          Favorite[]
+  unlocks            Unlock[]
+  unlockGrants       UnlockGrant[]
+
+  @@index([categoryId])
+}
+
+model PromptReport {
+  id        String       @id
+  promptId  String
+  prompt    Prompt       @relation(fields: [promptId], references: [id], onDelete: Restrict)
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  reason    ReportReason
+  createdAt DateTime
+  status    ReportStatus @default(open)
+
+  @@index([promptId])
+  @@index([userId])
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  status       UserStatus     @default(active)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @default(now()) @updatedAt
+  passwordHash String?
+  providerSub  String?        @unique
+  favorites    Favorite[]
+  unlocks      Unlock[]
+  unlockGrants UnlockGrant[]
+  reports      PromptReport[]
+  subscription Subscription?
+
+  @@map("app_users")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  promptId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, promptId])
+  @@index([userId])
+  @@index([promptId])
+}
+
+model Unlock {
+  id        String   @id @default(cuid())
+  userId    String
+  promptId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, promptId])
+  @@index([userId])
+  @@index([promptId])
+}
+
+model UnlockGrant {
+  id         String    @id @default(cuid())
+  userId     String
+  promptId   String
+  tokenHash  String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt     Prompt    @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@index([userId, promptId])
+  @@index([tokenHash])
+  @@map("unlock_grants")
+}
+
+model Subscription {
+  id        String             @id @default(cuid())
+  userId    String             @unique
+  plan      SubscriptionPlan   @default(free)
+  status    SubscriptionStatus @default(active)
+  source    SubscriptionSource @default(mock)
+  expiresAt DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @default(now()) @updatedAt
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model Admin {
+  id        String     @id
+  name      String
+  email     String     @unique
+  password  String
+  status    UserStatus @default(active)
+  createdAt DateTime
+  updatedAt DateTime   @default(now()) @updatedAt
+
+  @@map("admins")
+}

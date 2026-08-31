@@ -1,0 +1,30 @@
+[
+  {
+    "id": "user-alex-chen",
+    "name": "Alex Chen",
+    "email": "alex.chen@example.com",
+    "status": "active",
+    "createdAt": "2026-06-12T10:20:00.000Z"
+  },
+  {
+    "id": "user-priya-nair",
+    "name": "Priya Nair",
+    "email": "priya.nair@example.com",
+    "status": "active",
+    "createdAt": "2026-07-03T16:45:00.000Z"
+  },
+  {
+    "id": "user-jordan-lee",
+    "name": "Jordan Lee",
+    "email": "jordan.lee@example.com",
+    "status": "deactive",
+    "createdAt": "2026-05-18T09:00:00.000Z"
+  },
+  {
+    "id": "user-sam-okonkwo",
+    "name": "Sam Okonkwo",
+    "email": "sam.okonkwo@example.com",
+    "status": "blocked",
+    "createdAt": "2026-04-02T14:30:00.000Z"
+  }
+]

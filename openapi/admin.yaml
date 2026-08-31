@@ -1,0 +1,702 @@
+openapi: 3.0.3
+info:
+  title: PromptVault Admin API
+  version: 0.1.0
+  description: |
+    Cookie-authenticated APIs used by the PromptVault Admin panel.
+    Sign in with `POST /api/auth` (sets `pv_admin_session=1`).
+servers:
+  - url: /
+    description: Current origin
+tags:
+  - name: Auth
+  - name: Prompts
+  - name: Categories
+  - name: Reports
+  - name: Users
+  - name: Admins
+security:
+  - cookieAuth: []
+paths:
+  /api/auth:
+    post:
+      tags: [Auth]
+      summary: Sign in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Signed in
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: pv_admin_session=1; Path=/; HttpOnly; SameSite=Lax
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      tags: [Auth]
+      summary: Sign out
+      security: []
+      responses:
+        "200":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+  /api/prompts:
+    get:
+      tags: [Prompts]
+      summary: List prompts (full catalogue for mutations clients)
+      description: |
+        Returns the full prompt array. The admin UI lists use RSC searchParams
+        (`/prompts?q=&type=&page=`) with server-side pagination instead of this endpoint.
+      responses:
+        "200":
+          description: Prompts sorted by popularity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prompt"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Prompts]
+      summary: Create or update a prompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptWrite"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prompt"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prompt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      tags: [Prompts]
+      summary: Delete a prompt
+      parameters:
+        - in: query
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/categories:
+    get:
+      tags: [Categories]
+      summary: List categories
+      parameters:
+        - in: query
+          name: type
+          schema:
+            $ref: "#/components/schemas/PromptType"
+      responses:
+        "200":
+          description: Categories ordered by type and sortOrder
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Categories]
+      summary: Create or update a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryWrite"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      tags: [Categories]
+      summary: Delete a category
+      parameters:
+        - in: query
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/reports:
+    get:
+      tags: [Reports]
+      summary: List reports
+      responses:
+        "200":
+          description: Reports newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromptReport"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      tags: [Reports]
+      summary: Update report status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusPatch"
+      responses:
+        "200":
+          description: Updated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromptReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/users:
+    get:
+      tags: [Users]
+      summary: List app users (full list for mutations clients)
+      description: |
+        Returns the full user array. The admin UI lists use RSC searchParams
+        (`/users?q=&status=&page=`) with server-side pagination instead of this endpoint.
+      responses:
+        "200":
+          description: App users newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Users]
+      summary: Create or update an app user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserWrite"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      tags: [Users]
+      summary: Update app user status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserStatusPatch"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Users]
+      summary: Delete an app user
+      parameters:
+        - in: query
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/admins:
+    get:
+      tags: [Admins]
+      summary: List admin users
+      description: Passwords are never returned.
+      responses:
+        "200":
+          description: Admins newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Admin"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Admins]
+      summary: Create or update an admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminWrite"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Admin"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Admin"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      tags: [Admins]
+      summary: Update admin status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserStatusPatch"
+      responses:
+        "200":
+          description: Updated admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Admin"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Admins]
+      summary: Delete an admin
+      parameters:
+        - in: query
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: pv_admin_session
+  responses:
+    Unauthorized:
+      description: Missing or invalid admin session
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+          example: true
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    PromptType:
+      type: string
+      enum: [image, video]
+    UserStatus:
+      type: string
+      enum: [active, deactive, blocked]
+    ReportStatus:
+      type: string
+      enum: [open, resolved]
+    ReportReason:
+      type: string
+      enum: [Spam, Inappropriate, Misleading, Broken / wrong content, Other]
+    PromptVariable:
+      type: object
+      required: [key, label]
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        placeholder:
+          type: string
+        required:
+          type: boolean
+        defaultValue:
+          type: string
+    Category:
+      type: object
+      required: [id, name, slug, type, sortOrder, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        type:
+          $ref: "#/components/schemas/PromptType"
+        icon:
+          type: string
+          nullable: true
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CategoryWrite:
+      type: object
+      required: [name, type]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: "#/components/schemas/PromptType"
+        icon:
+          type: string
+          nullable: true
+        sortOrder:
+          type: integer
+    Prompt:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - category
+        - type
+        - promptText
+        - thumbnail
+        - exampleOutput
+        - supportedProviders
+        - tags
+        - isPremium
+        - createdAt
+        - popularity
+        - favoriteCount
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        type:
+          $ref: "#/components/schemas/PromptType"
+        promptText:
+          type: string
+        variables:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromptVariable"
+        thumbnail:
+          type: string
+        exampleOutput:
+          type: string
+        supportedProviders:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isPremium:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        popularity:
+          type: integer
+        favoriteCount:
+          type: integer
+        featured:
+          type: boolean
+    PromptWrite:
+      type: object
+      required: [title, type, promptText]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        type:
+          $ref: "#/components/schemas/PromptType"
+        promptText:
+          type: string
+        variables:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromptVariable"
+        thumbnail:
+          type: string
+        exampleOutput:
+          type: string
+        supportedProviders:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isPremium:
+          type: boolean
+        popularity:
+          type: integer
+        favoriteCount:
+          type: integer
+        featured:
+          type: boolean
+    PromptReport:
+      type: object
+      required: [id, promptId, reason, createdAt, status]
+      properties:
+        id:
+          type: string
+        promptId:
+          type: string
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+    StatusPatch:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+    User:
+      type: object
+      required: [id, name, email, status, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          $ref: "#/components/schemas/UserStatus"
+        createdAt:
+          type: string
+          format: date-time
+    UserWrite:
+      type: object
+      required: [name, email]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          $ref: "#/components/schemas/UserStatus"
+    UserStatusPatch:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+        status:
+          $ref: "#/components/schemas/UserStatus"
+    Admin:
+      type: object
+      required: [id, name, email, status, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          $ref: "#/components/schemas/UserStatus"
+        createdAt:
+          type: string
+          format: date-time
+    AdminWrite:
+      type: object
+      required: [name, email]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          $ref: "#/components/schemas/UserStatus"
+        password:
+          type: string
+          description: Required on create; optional on update (leave blank to keep current).

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "rpt-1",
+    "promptId": "img-product-hero",
+    "userId": "user-alex-chen",
+    "reason": "Misleading",
+    "createdAt": "2026-08-20T08:12:00.000Z",
+    "status": "open"
+  },
+  {
+    "id": "rpt-2",
+    "promptId": "vid-product-ad",
+    "userId": "user-priya-nair",
+    "reason": "Broken / wrong content",
+    "createdAt": "2026-08-22T14:40:00.000Z",
+    "status": "open"
+  }
+]

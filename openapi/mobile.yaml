@@ -1,0 +1,748 @@
+openapi: 3.0.3
+info:
+  title: PromptVault Mobile API
+  version: 0.1.0
+  description: |
+    Public API for the Expo PromptVault app. Served by the Next.js admin on `/api/v1`.
+    Shares Prompt, User, and Report shapes with the Admin API and the same Postgres `prompt` database.
+  x-status: implemented
+servers:
+  - url: /
+    description: Admin origin (same host as this panel)
+tags:
+  - name: Catalogue
+  - name: Reports
+  - name: Auth
+  - name: Me
+paths:
+  /api/v1/categories:
+    get:
+      tags: [Catalogue]
+      summary: List categories
+      x-status: implemented
+      security: []
+      parameters:
+        - in: query
+          name: type
+          schema:
+            $ref: "#/components/schemas/PromptType"
+      responses:
+        "200":
+          description: Categories for gallery pills and filters
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+  /api/v1/prompts:
+    get:
+      tags: [Catalogue]
+      summary: List published prompts
+      x-status: implemented
+      security: []
+      parameters:
+        - in: query
+          name: type
+          schema:
+            $ref: "#/components/schemas/PromptType"
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: featured
+          schema:
+            type: boolean
+        - in: query
+          name: isPremium
+          schema:
+            type: boolean
+        - in: query
+          name: query
+          schema:
+            type: string
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [popular, newest]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+      responses:
+        "200":
+          description: Paginated catalogue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPrompts"
+  /api/v1/prompts/{id}:
+    get:
+      tags: [Catalogue]
+      summary: Get one prompt
+      x-status: implemented
+      security: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Prompt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prompt"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/reports:
+    post:
+      tags: [Reports]
+      summary: Submit a prompt report
+      x-status: implemented
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportCreate"
+      responses:
+        "201":
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromptReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register an app user
+      x-status: implemented
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in as an app user
+      x-status: implemented
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/auth/google:
+    post:
+      tags: [Auth]
+      summary: Sign in or upsert an app user from a verified Google ID token
+      x-status: implemented
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleAuthRequest"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/me:
+    get:
+      tags: [Me]
+      summary: Current app user
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/me/favorites:
+    get:
+      tags: [Me]
+      summary: List favorite prompt ids
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Favorite ids
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Me]
+      summary: Add a favorite
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptIdBody"
+      responses:
+        "201":
+          description: Favorited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Me]
+      summary: Remove a favorite
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: promptId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/me/unlocks:
+    get:
+      tags: [Me]
+      summary: List unlocked prompt ids
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Unlock ids
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Me]
+      summary: Consume an unlock grant after a rewarded ad
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnlockBody"
+      responses:
+        "201":
+          description: Unlocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Invalid or expired grant
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/me/unlock-grants:
+    post:
+      tags: [Me]
+      summary: Issue a short-lived unlock grant (dev mock ads)
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptIdBody"
+      responses:
+        "201":
+          description: Grant issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnlockGrantResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Grant mode not enabled
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/me/subscription:
+    get:
+      tags: [Me]
+      summary: Current subscription/entitlement
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/me/subscription/mock:
+    post:
+      tags: [Me]
+      summary: Set mock premium flag (dev)
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [premium]
+              properties:
+                premium:
+                  type: boolean
+      responses:
+        "200":
+          description: Updated subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/me/activity:
+    get:
+      tags: [Me]
+      summary: Favorites, unlocks, and reports with prompt details
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Activity summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserActivity"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    IdListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+    PromptIdBody:
+      type: object
+      required: [promptId]
+      properties:
+        promptId:
+          type: string
+    UnlockBody:
+      type: object
+      required: [promptId, grantToken]
+      properties:
+        promptId:
+          type: string
+        grantToken:
+          type: string
+    UnlockGrantResponse:
+      type: object
+      required: [grantToken, expiresAt]
+      properties:
+        grantToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    Subscription:
+      type: object
+      required: [plan, status, source, expiresAt, updatedAt]
+      properties:
+        plan:
+          type: string
+          enum: [free, premium]
+        status:
+          type: string
+          enum: [active, canceled, expired]
+        source:
+          type: string
+          enum: [mock, store, admin]
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+    ActivityPrompt:
+      type: object
+      required: [id, title, type, thumbnail, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        type:
+          $ref: "#/components/schemas/PromptType"
+        thumbnail:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ActivityReport:
+      type: object
+      required: [id, promptId, promptTitle, reason, status, createdAt]
+      properties:
+        id:
+          type: string
+        promptId:
+          type: string
+        promptTitle:
+          type: string
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+        createdAt:
+          type: string
+          format: date-time
+    UserActivity:
+      type: object
+      required: [favoriteCount, unlockCount, reportCount, favorites, unlocks, reports]
+      properties:
+        favoriteCount:
+          type: integer
+        unlockCount:
+          type: integer
+        reportCount:
+          type: integer
+        favorites:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityPrompt"
+        unlocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityPrompt"
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityReport"
+    PaginatedPrompts:
+      type: object
+      required: [items, page, pageSize, total, hasMore]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Prompt"
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+        hasMore:
+          type: boolean
+    PromptType:
+      type: string
+      enum: [image, video]
+    Category:
+      type: object
+      required: [id, name, slug, type, sortOrder]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        type:
+          $ref: "#/components/schemas/PromptType"
+        icon:
+          type: string
+          nullable: true
+          description: FontAwesome icon name for Expo gallery pills
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    UserStatus:
+      type: string
+      enum: [active, deactive, blocked]
+    ReportStatus:
+      type: string
+      enum: [open, resolved]
+    ReportReason:
+      type: string
+      enum: [Spam, Inappropriate, Misleading, Broken / wrong content, Other]
+    PromptVariable:
+      type: object
+      required: [key, label]
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        placeholder:
+          type: string
+        required:
+          type: boolean
+        defaultValue:
+          type: string
+    Prompt:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - category
+        - type
+        - promptText
+        - thumbnail
+        - exampleOutput
+        - supportedProviders
+        - tags
+        - isPremium
+        - createdAt
+        - popularity
+        - favoriteCount
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        type:
+          $ref: "#/components/schemas/PromptType"
+        promptText:
+          type: string
+        variables:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromptVariable"
+        thumbnail:
+          type: string
+        exampleOutput:
+          type: string
+        supportedProviders:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isPremium:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        popularity:
+          type: integer
+        favoriteCount:
+          type: integer
+        featured:
+          type: boolean
+    PromptReport:
+      type: object
+      required: [id, promptId, reason, createdAt, status]
+      properties:
+        id:
+          type: string
+        promptId:
+          type: string
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+    ReportCreate:
+      type: object
+      required: [promptId, reason]
+      properties:
+        promptId:
+          type: string
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+    User:
+      type: object
+      required: [id, name, email, status, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          $ref: "#/components/schemas/UserStatus"
+        createdAt:
+          type: string
+          format: date-time
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+    GoogleAuthRequest:
+      type: object
+      required: [idToken]
+      properties:
+        idToken:
+          type: string
+          description: Google OAuth ID token verified server-side via JWKS
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"

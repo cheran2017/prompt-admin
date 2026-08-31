@@ -1,0 +1,26 @@
+[
+  {
+    "id": "admin-promptvault",
+    "name": "PromptVault Admin",
+    "email": "admin@promptvault.local",
+    "password": "admin123",
+    "status": "active",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "admin-maya-ross",
+    "name": "Maya Ross",
+    "email": "maya@promptvault.local",
+    "password": "maya123",
+    "status": "active",
+    "createdAt": "2026-03-15T11:00:00.000Z"
+  },
+  {
+    "id": "admin-lee-park",
+    "name": "Lee Park",
+    "email": "lee@promptvault.local",
+    "password": "lee123",
+    "status": "deactive",
+    "createdAt": "2026-02-20T08:15:00.000Z"
+  }
+]
